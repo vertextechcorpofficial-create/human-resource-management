@@ -35,7 +35,7 @@ import Image from "next/image";
 import { toast } from "sonner";
 import type { Department, User, DepartmentPosition } from "../types";
 import { UpdateEmployeePayload, changeEmployeePasswordSpring } from "../providers/springProvider";
-import { validateEmployeePassword } from "../utils/passwordRule";
+import { validatePassword as checkPassword } from "@/lib/password-rule";
 import { saveProfileAndPassword } from "../utils/saveProfileAndPassword";
 import { AddressSelectors } from "./AddressSelectors";
 
@@ -305,7 +305,7 @@ export function EditProfileTab({
 
   // ── Password Validation ── (same rule as Add Employee and the backend; empty = no change)
   function validatePassword(pwd: string): string | null {
-    return validateEmployeePassword(pwd, { optional: true });
+    return checkPassword(pwd, { optional: true });
   }
 
   function validatePhone(phone: string, required = true): string | null {

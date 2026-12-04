@@ -1,6 +1,6 @@
 import { after, afterEach, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { validateEmployeePassword } from "../passwordRule";
+import { validatePassword } from "@/lib/password-rule";
 import { saveProfileAndPassword } from "../saveProfileAndPassword";
 
 // Edit Profile's password box: its own rule (15+ characters with upper case and a symbol) did not
@@ -8,31 +8,31 @@ import { saveProfileAndPassword } from "../saveProfileAndPassword";
 // collected was dropped by the profile update. These tests pin down the shared rule, the order of the
 // two saves, and the call to the new change-password route.
 
-describe("validateEmployeePassword (same rule as Add Employee and the backend)", () => {
+describe("validatePassword (same rule as Add Employee and the backend)", () => {
   it("allows an empty box when the password is optional (Edit Profile: no change)", () => {
-    assert.equal(validateEmployeePassword("", { optional: true }), null);
+    assert.equal(validatePassword("", { optional: true }), null);
   });
 
   it("requires a password when it is not optional", () => {
-    assert.match(String(validateEmployeePassword("")), /required/i);
+    assert.match(String(validatePassword("")), /required/i);
   });
 
   it("accepts 8 characters with a lower-case letter and a digit", () => {
-    assert.equal(validateEmployeePassword("abcdefg1"), null);
-    assert.equal(validateEmployeePassword("Mapandan2027!"), null);
+    assert.equal(validatePassword("abcdefg1"), null);
+    assert.equal(validatePassword("Mapandan2027!"), null);
   });
 
   it("rejects what the backend would reject", () => {
-    assert.match(String(validateEmployeePassword("abcdef1")), /at least 8/);
-    assert.match(String(validateEmployeePassword("a1".repeat(33))), /64/);
-    assert.match(String(validateEmployeePassword("ABCDEFG1")), /lower-case/i);
-    assert.match(String(validateEmployeePassword("abcdefgh")), /digit/i);
-    assert.match(String(validateEmployeePassword("abcd efg1")), /letters, digits/i);
-    assert.match(String(validateEmployeePassword("abcdéfg1")), /letters, digits/i);
+    assert.match(String(validatePassword("abcdef1")), /at least 8/);
+    assert.match(String(validatePassword("a1".repeat(33))), /64/);
+    assert.match(String(validatePassword("ABCDEFG1")), /lower-case/i);
+    assert.match(String(validatePassword("abcdefgh")), /digit/i);
+    assert.match(String(validatePassword("abcd efg1")), /letters, digits/i);
+    assert.match(String(validatePassword("abcdéfg1")), /letters, digits/i);
   });
 
   it("no longer demands 15 characters, an upper-case letter or a symbol", () => {
-    assert.equal(validateEmployeePassword("lowercase123"), null);
+    assert.equal(validatePassword("lowercase123"), null);
   });
 });
 
