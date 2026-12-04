@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import { passwordChecklist } from "@/lib/password-rule";
 
 export const ChangePasswordForm = ({ onSuccess }: { onSuccess?: () => void }) => {
     const { form, isSubmitting, submitPasswordChange } = useChangePassword();
@@ -90,13 +91,7 @@ export const ChangePasswordForm = ({ onSuccess }: { onSuccess?: () => void }) =>
                     <div className="bg-muted/20 p-3 rounded-lg space-y-2 border border-border/50">
                         <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Password Requirements</p>
                         <div className="grid grid-cols-1 gap-2">
-                            {[
-                                { label: "At least 8 characters", met: (form.watch("newPassword")?.length || 0) >= 8 },
-                                { label: "One uppercase letter", met: /[A-Z]/.test(form.watch("newPassword") || "") },
-                                { label: "One lowercase letter", met: /[a-z]/.test(form.watch("newPassword") || "") },
-                                { label: "One digit (0-9)", met: /\d/.test(form.watch("newPassword") || "") },
-                                { label: "One special character (e.g. !@#$%)", met: /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>?`~]/.test(form.watch("newPassword") || "") },
-                            ].map((req, i) => (
+                            {passwordChecklist(form.watch("newPassword") || "").map((req, i) => (
                                 <div key={i} className="flex items-center gap-2">
                                     <div className={cn(
                                         "h-1.5 w-1.5 rounded-full transition-all duration-300",

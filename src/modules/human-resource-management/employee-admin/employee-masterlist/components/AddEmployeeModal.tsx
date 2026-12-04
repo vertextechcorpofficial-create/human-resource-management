@@ -41,6 +41,7 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import type { Department, DepartmentPosition } from "../types";
 import { AddressSelectors } from "./AddressSelectors";
+import { validatePassword as checkPassword } from "@/lib/password-rule";
 
 const UPLOAD_API = "/api/hrm/employee-admin/employee-master-list/upload";
 const MAX_FILE_SIZE_MB = 10;
@@ -277,14 +278,9 @@ export function AddEmployeeModal({
     }
   }, [isOpen]);
 
-  // ── Password validation (mirrors Spring Boot rules) ──
+  // ── Password validation (the backend's rule, shared by every password screen) ──
   function validatePassword(pwd: string): string | null {
-    if (!pwd) return "Password is required";
-    if (pwd.length < 8) return "Password must be at least 8 characters long.";
-    if (pwd.length > 64) return "Password must not exceed 64 characters.";
-    if (!/[a-z]/.test(pwd)) return "Password must contain at least one lowercase letter.";
-    if (!/\d/.test(pwd))    return "Password must contain at least one digit.";
-    return null;
+    return checkPassword(pwd);
   }
 
   function validatePhone(phone: string, required = true): string | null {

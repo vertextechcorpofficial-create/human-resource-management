@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label"
 import { useSearchParams, useRouter } from "next/navigation"
 import { motion, useMotionValue, useSpring, useTransform, type Variants } from "framer-motion"
 import { GlassCard } from "@/components/command-center/GlassCard"
+import { passwordChecklist } from "@/lib/password-rule"
 
 export default function ResetPasswordPage() {
     return (
@@ -37,13 +38,8 @@ function ResetPasswordForm() {
     const springY = useSpring(mouseY, { stiffness: 50, damping: 20 })
 
     // Dynamic visual feedback for password requirements
-    const reqs = [
-        { id: 'length', text: 'At least 15 characters', met: newPassword.length >= 15 },
-        { id: 'upper', text: 'One uppercase letter', met: /[A-Z]/.test(newPassword) },
-        { id: 'lower', text: 'One lowercase letter', met: /[a-z]/.test(newPassword) },
-        { id: 'digit', text: 'One digit (0-9)', met: /[0-9]/.test(newPassword) },
-        { id: 'special', text: 'One special character (!@#$%^&*()_+~=[]{};:\'"\\|,.<>?`~)', met: /[!@#$%^&*()_+~=\[\]{};:'"\\|,.<>?`\-]/.test(newPassword) }
-    ]
+    // Same rule as every other password screen and the backend (see @/lib/password-rule).
+    const reqs = passwordChecklist(newPassword).map((item) => ({ id: item.id, text: item.label, met: item.met }))
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()

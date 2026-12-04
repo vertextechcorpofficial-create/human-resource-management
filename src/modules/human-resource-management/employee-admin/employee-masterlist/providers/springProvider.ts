@@ -80,6 +80,23 @@ export async function createEmployeeSpring(
   return data as CreateEmployeeResponse;
 }
 
+/**
+ * Changes an employee's password through the backend's admin password change (it saves both the
+ * hashed password and the plain-text copy older apps still read). Administrators only; the profile
+ * update cannot change a password. Throws with a message fit to show the user.
+ */
+export async function changeEmployeePasswordSpring(id: number, newPassword: string): Promise<void> {
+  const res = await fetch(`${PROXY_BASE}/change-password/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ newPassword }),
+  });
+  if (!res.ok) {
+    const data = (await res.json().catch(() => null)) as { error?: string } | null;
+    throw new Error(data?.error || `The password could not be changed (error ${res.status}).`);
+  }
+}
+
 export interface UpdateEmployeePayload extends Partial<CreateEmployeePayload> {
   // same fields mostly, with password optional
   id?: number;
