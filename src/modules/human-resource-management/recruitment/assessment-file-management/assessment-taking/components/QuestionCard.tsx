@@ -1,4 +1,5 @@
 "use client";
+import { fileLink } from "@/lib/file-link";
 
 import React from "react";
 import type { TakingQuestion } from "../types";
@@ -117,7 +118,7 @@ export function QuestionCard({
 
                 {question.question_image && (
                     <Image
-                        src={`${process.env.NEXT_PUBLIC_API_BASE_URL || ""}/assets/${question.question_image}`}
+                        src={fileLink(question.question_image)}
                         alt="Question"
                         width={240}
                         height={240}
@@ -164,7 +165,7 @@ export function QuestionCard({
                                         )}
                                         {choice.option_image && (
                                             <Image
-                                                src={`${process.env.NEXT_PUBLIC_API_BASE_URL || ""}/assets/${choice.option_image}`}
+                                                src={fileLink(choice.option_image)}
                                                 alt={choice.option_text || `Option ${letter ?? i + 1}`}
                                                 width={96}
                                                 height={96}

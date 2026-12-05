@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
+import { fileLink } from "@/lib/file-link";
 
 import React, { useState, useEffect } from "react";
 import { 
@@ -215,13 +216,12 @@ export function EmployeeAssetsTab({ user, departments = [] }: EmployeeAssetsTabP
 
   const generateReceiptPdf = async (assets: AssetAndEquipment[]) => {
     const doc = new jsPDF();
-    const baseUrl = "/api/hrm/employee-admin/employee-master-list";
     
     try {
       // Use company logo from Directus if available, otherwise fallback
       const logoId = companyData?.company_logo;
       const logoUrl = logoId 
-        ? `${baseUrl}/assets/${logoId}`
+        ? fileLink(logoId)
         : '/vertex_logo_receipt.png';
         
       const response = await fetch(logoUrl);
@@ -525,7 +525,7 @@ export function EmployeeAssetsTab({ user, departments = [] }: EmployeeAssetsTabP
                       <div className="h-10 w-10 shrink-0 rounded-lg overflow-hidden border border-border bg-muted/30 flex items-center justify-center">
                         {asset.item_image ? (
                           <img 
-                            src={`/api/hrm/employee-admin/employee-master-list/assets/${asset.item_image}`} 
+                            src={fileLink(asset.item_image)} 
                             alt={getItemName(asset.item_id) || "Asset"}
                             className="w-full h-full object-cover"
                           />
@@ -765,7 +765,7 @@ export function EmployeeAssetsTab({ user, departments = [] }: EmployeeAssetsTabP
                   <div className="h-16 w-16 shrink-0 rounded-xl overflow-hidden border border-border bg-muted/30 flex items-center justify-center">
                     {selectedAssetForDetails.item_image ? (
                       <img 
-                        src={`/api/hrm/employee-admin/employee-master-list/assets/${selectedAssetForDetails.item_image}`} 
+                        src={fileLink(selectedAssetForDetails.item_image)} 
                         alt={getItemName(selectedAssetForDetails.item_id)}
                         className="w-full h-full object-cover"
                       />
