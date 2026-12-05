@@ -1,4 +1,5 @@
 "use client";
+import { fileLink } from "@/lib/file-link";
 
 import React, { useEffect, useRef, useState } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
@@ -193,7 +194,7 @@ export function QuestionDialog({
             resetOptionImages();
             setImagePreview(
                 question.question_image
-                    ? `${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8055"}/assets/${question.question_image}`
+                    ? fileLink(question.question_image)
                     : null
             );
         } else if (!open) {
@@ -691,7 +692,7 @@ export function QuestionDialog({
                                         const preview =
                                             optionImagePreviews[i] ||
                                             (existingUuid
-                                                ? `${process.env.NEXT_PUBLIC_API_BASE_URL || ""}/assets/${existingUuid}`
+                                                ? fileLink(existingUuid)
                                                 : null);
                                         return (
                                             <div key={f.id} className="flex items-start gap-2">

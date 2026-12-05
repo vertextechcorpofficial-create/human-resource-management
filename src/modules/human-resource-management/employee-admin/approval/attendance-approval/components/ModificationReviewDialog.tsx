@@ -1,4 +1,5 @@
 "use client";
+import { fileLink } from "@/lib/file-link";
 
 import React, { useState } from "react";
 import { format } from "date-fns";
@@ -132,7 +133,7 @@ export function ModificationReviewDialog({ open, onOpenChange, request, onSucces
                     ? file.directus_files_id 
                     : { id: file.directus_files_id, filename_download: 'Attachment' };
                   
-                  const fileUrl = `${process.env.NEXT_PUBLIC_API_BASE_URL}/assets/${fileData.id}`;
+                  const fileUrl = fileLink(fileData.id);
                   
                   return (
                     <a 
