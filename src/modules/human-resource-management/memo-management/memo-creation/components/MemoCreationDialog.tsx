@@ -1,4 +1,5 @@
 "use client";
+import { fileLink } from "@/lib/file-link";
 
 import React, { useEffect, useState } from "react";
 import { Loader2, Paperclip, X, UploadCloud, FileText } from "lucide-react";
@@ -19,7 +20,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-const DIRECTUS_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8055";
 
 interface MemoCreationDialogProps {
     open: boolean;
@@ -407,7 +407,7 @@ export function MemoCreationDialog({ open, onOpenChange, onSubmit, memo, compani
                                                     <Paperclip className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
                                                     {isReadOnly ? (
                                                         <a
-                                                            href={`${DIRECTUS_URL}/assets/${file.file_url}`}
+                                                            href={fileLink(file.file_url)}
                                                             target="_blank"
                                                             rel="noopener noreferrer"
                                                             className="truncate font-medium text-primary hover:underline"

@@ -1,4 +1,5 @@
 "use client";
+import { fileLink } from "@/lib/file-link";
 
 import React from "react";
 import type { AssessmentAttemptAnswer } from "../types";
@@ -62,7 +63,6 @@ function ChoiceBody({ row }: { row: AssessmentAttemptAnswer }) {
 
     const hasGiven = isById ? givenChoiceId != null : norm(givenText) !== "";
 
-    const assetBase = process.env.NEXT_PUBLIC_API_BASE_URL || "";
 
     return (
         <div className="space-y-1.5">
@@ -80,7 +80,7 @@ function ChoiceBody({ row }: { row: AssessmentAttemptAnswer }) {
                         )}
                         {opt.image ? (
                             <Image
-                                src={`${assetBase}/assets/${opt.image}`}
+                                src={fileLink(opt.image)}
                                 alt={opt.text || `Option ${letterFor(i)}`}
                                 width={64}
                                 height={64}
