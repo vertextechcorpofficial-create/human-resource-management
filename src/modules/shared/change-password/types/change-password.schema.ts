@@ -1,23 +1,15 @@
 import { z } from "zod";
+import { PASSWORD_PATTERN, newPasswordSchema } from "@/lib/password-rule";
 
 /**
- * Regex for strong password — mirrors server-side @Pattern validation:
- * - At least one uppercase letter
- * - At least one lowercase letter
- * - At least one digit
- * - At least one special character from: !@#$%^&*()_+-=[]{};':"\\|,.<>?`~
- * Character set is kept in sync with the Spring Boot @Pattern annotation.
+ * The password rule is the backend's own, shared by every screen that sets a password
+ * (see @/lib/password-rule). passwordRegex is kept for code that imports it.
  */
-export const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>?`~])[A-Za-z\d!@#$%^&*()_+\-=\[\]{};':"\\|,.<>?`~]{8,}$/;
+export const passwordRegex = PASSWORD_PATTERN;
 
 export const ChangePasswordSchema = z.object({
     oldPassword: z.string().min(1, "Old password is required"),
-    newPassword: z.string()
-        .min(8, "Password must be at least 8 characters long")
-        .max(64, "Password must be no more than 64 characters long")
-        .regex(passwordRegex, {
-            message: "Password must contain at least one uppercase letter, one lowercase letter, one digit, and one special character"
-        }),
+    newPassword: newPasswordSchema,
     confirmPassword: z.string().min(1, "Please confirm your new password"),
 }).refine((data) => data.newPassword === data.confirmPassword, {
     message: "Passwords do not match",

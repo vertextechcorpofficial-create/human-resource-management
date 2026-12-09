@@ -34,7 +34,9 @@ import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { toast } from "sonner";
 import type { Department, User, DepartmentPosition } from "../types";
-import { UpdateEmployeePayload } from "../providers/springProvider";
+import { UpdateEmployeePayload, changeEmployeePasswordSpring } from "../providers/springProvider";
+import { validatePassword as checkPassword } from "@/lib/password-rule";
+import { saveProfileAndPassword } from "../utils/saveProfileAndPassword";
 import { AddressSelectors } from "./AddressSelectors";
 
 const UPLOAD_API = "/api/hrm/employee-admin/employee-master-list/upload";
@@ -301,16 +303,9 @@ export function EditProfileTab({
   const imageInputRef = useRef<HTMLInputElement>(null);
   const sigInputRef = useRef<HTMLInputElement>(null);
 
-  // ── Password Validation ──
+  // ── Password Validation ── (same rule as Add Employee and the backend; empty = no change)
   function validatePassword(pwd: string): string | null {
-    if (!pwd) return null; // allow empty on update
-    if (pwd.length < 15) return "Password must be at least 15 characters long.";
-    if (pwd.length > 64) return "Password must not exceed 64 characters.";
-    if (!/[a-z]/.test(pwd)) return "Password must contain at least one lowercase letter.";
-    if (!/[A-Z]/.test(pwd)) return "Password must contain at least one uppercase letter.";
-    if (!/\d/.test(pwd)) return "Password must contain at least one digit.";
-    if (!/[@$!%*?&]/.test(pwd)) return "Password must contain at least one special character (@$!%*?&).";
-    return null;
+    return checkPassword(pwd, { optional: true });
   }
 
   function validatePhone(phone: string, required = true): string | null {
@@ -390,16 +385,12 @@ export function EditProfileTab({
       }
 
       setUploadStatus("Saving changes...");
-      await onUpdateEmployee(user.id, {
+      // The profile update cannot change a password (the backend drops it), so a new password
+      // goes through its own call, and only after the profile was saved.
+      const result = await saveProfileAndPassword({
+        updateProfile: () => onUpdateEmployee(user.id, {
         id:           user.id,
         email:        form.email,
-        hashPassword: form.password || undefined,
-        userPassword: form.password || undefined,
-        password:     form.password || undefined,
-        user_password: form.password || undefined,
-        newPassword:  form.password || undefined,
-        plainPassword: form.password || undefined,
-        rawPassword:  form.password || undefined,
         firstName:    form.firstName,
         middleName:   form.middleName || undefined,
         lastName:     form.lastName,
@@ -434,8 +425,20 @@ export function EditProfileTab({
         role:         form.role,
         image:        finalImageId ? finalImageId : (existingImage ? (user.image || null) : null),
         signature:    finalSigId ? finalSigId : (isSignatureCleared ? null : (existingSignature ? (user.signature || null) : null)),
-      });
+        }),
+        changePassword: (newPassword) => {
+          setUploadStatus("Changing password...");
+          return changeEmployeePasswordSpring(user.id, newPassword);
+        },
+      }, form.password);
 
+      if (result.passwordChanged) {
+        toast.success("Password changed.");
+        setForm((prev) => ({ ...prev, password: "" }));
+      } else if (result.passwordError) {
+        toast.error(`Profile saved, but the password was not changed: ${result.passwordError}`);
+        setPasswordError(result.passwordError);
+      }
     } catch (err) {
       console.error("Update failed", err);
     } finally {
