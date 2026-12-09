@@ -3,6 +3,7 @@ import { z } from "zod";
 import { dFetch } from "../utils/directus";
 import { nowUTC } from "../utils/audit";
 import { toPHPeriod } from "../utils/time";
+import type { ClearanceRequestStatus } from "../types";
 import type {
     ClearanceDashboardAgingBin,
     ClearanceDashboardBundle,
@@ -19,7 +20,7 @@ const DashboardRequestSchema = z.object({
     user_id: z.number(),
     template_id: z.number(),
     template_title_snapshot: z.string().nullable(),
-    status: z.enum(["pending", "in_progress", "completed"]),
+    status: z.string(),
     confirmed_at: z.string().nullable(),
     created_at: z.string().nullable(),
 });
@@ -37,6 +38,15 @@ const DashboardUserSchema = z.object({
 });
 
 type DashboardRequest = z.infer<typeof DashboardRequestSchema>;
+
+// Rows written before the current flow can carry another terminal status (e.g. "cleared").
+// One stray value must not fail the whole dashboard.
+function dashboardStatus(value: string): ClearanceRequestStatus {
+    const key = value.trim().toLowerCase();
+    if (key === "completed" || key === "cleared") return "completed";
+    if (key === "in_progress" || key === "ongoing") return "in_progress";
+    return "pending";
+}
 
 const TREND_PERIOD_LIMIT = 12;
 const OLDEST_OPEN_LIMIT = 5;
@@ -205,8 +215,9 @@ export async function getClearanceDashboard(
     const openAges: OpenAge[] = [];
 
     for (const request of requests) {
-        if (request.status === "completed") completedCount += 1;
-        else if (request.status === "in_progress") inProgressCount += 1;
+        const status = dashboardStatus(request.status);
+        if (status === "completed") completedCount += 1;
+        else if (status === "in_progress") inProgressCount += 1;
         else notStartedCount += 1;
 
         const period = toPeriod(request.created_at);
@@ -215,7 +226,7 @@ export async function getClearanceDashboard(
         }
 
         const createdMs = toInstantMs(request.created_at);
-        if (request.status === "completed") {
+        if (status === "completed") {
             const confirmedMs = toInstantMs(request.confirmed_at);
             if (createdMs !== null && confirmedMs !== null && confirmedMs >= createdMs) {
                 confirmDays.push((confirmedMs - createdMs) / DAY_MS);
@@ -242,11 +253,11 @@ export async function getClearanceDashboard(
         if (entry === undefined) {
             templateStats.set(request.template_id, {
                 total: 1,
-                completed: request.status === "completed" ? 1 : 0,
+                completed: dashboardStatus(request.status) === "completed" ? 1 : 0,
             });
         } else {
             entry.total += 1;
-            if (request.status === "completed") entry.completed += 1;
+            if (dashboardStatus(request.status) === "completed") entry.completed += 1;
         }
     }
     const byTemplate: ClearanceDashboardTemplateRow[] = [...templateStats.entries()].map(
@@ -298,7 +309,7 @@ export async function getClearanceDashboard(
                         snapshotsByTemplate.get(open.request.template_id) ?? []
                     ),
                 days_open: open.daysOpen,
-                status: open.request.status,
+                status: dashboardStatus(open.request.status),
                 created_at: open.request.created_at,
             };
         });
