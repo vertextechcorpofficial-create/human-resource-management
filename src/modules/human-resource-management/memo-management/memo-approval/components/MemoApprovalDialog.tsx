@@ -1,4 +1,5 @@
 "use client";
+import { fileLink } from "@/lib/file-link";
 
 import React from "react";
 import { Paperclip, FileText, Info } from "lucide-react";
@@ -12,7 +13,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-const DIRECTUS_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8055";
 
 interface MemoApprovalDialogProps {
     open: boolean;
@@ -134,7 +134,7 @@ export function MemoApprovalDialog({ open, onOpenChange, memo, companies }: Memo
                                                 <div className="flex items-center gap-2 min-w-0">
                                                     <Paperclip className="h-4 w-4 text-muted-foreground shrink-0" />
                                                     <a
-                                                        href={`${DIRECTUS_URL}/assets/${file.file_url}`}
+                                                        href={fileLink(file.file_url)}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
                                                         className="truncate font-semibold text-primary hover:underline"
