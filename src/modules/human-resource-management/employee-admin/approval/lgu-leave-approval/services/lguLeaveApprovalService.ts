@@ -1,4 +1,4 @@
-import {
+import type {
   LguLeaveRequest,
   ApprovalHistoryEntry,
   LguLeaveFilterParams,
@@ -7,7 +7,6 @@ import {
 } from "../types";
 
 const DIRECTUS_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://100.110.197.61:8056";
-const TOKEN = process.env.DIRECTUS_STATIC_TOKEN || "AAKv73dkIV8DfAIA5vEt3eXVdIebzmBW";
 
 // In-Memory fallback store to ensure seamless functionality even if Directus collection is pending migration
 const mockLeaveRequestsStore: LguLeaveRequest[] = [
@@ -226,9 +225,12 @@ const mockApprovalHistory: ApprovalHistoryEntry[] = [
 
 export class LguLeaveApprovalService {
   private static getHeaders() {
+    // The server's own Directus key, read when it is used; without it no request is sent.
+    const token = process.env.DIRECTUS_STATIC_TOKEN;
+    if (!token) throw new Error("DIRECTUS_STATIC_TOKEN is not set");
     return {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${TOKEN}`,
+      Authorization: `Bearer ${token}`,
     };
   }
 
