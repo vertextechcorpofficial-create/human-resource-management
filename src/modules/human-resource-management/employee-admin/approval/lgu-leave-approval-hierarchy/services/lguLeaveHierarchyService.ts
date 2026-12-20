@@ -1,18 +1,17 @@
 import {
-  LguLeaveApprover,
-  DepartmentInfo,
-  UserInfo,
-  CreateApproverInput,
-  UpdateApproverInput,
-  SetupDepartmentHierarchyInput,
-  BatchApplyStandardApproversInput,
-  LguLeaveHierarchyFilterParams,
-  HierarchyPipelineStage,
+  type LguLeaveApprover,
+  type DepartmentInfo,
+  type UserInfo,
+  type CreateApproverInput,
+  type UpdateApproverInput,
+  type SetupDepartmentHierarchyInput,
+  type BatchApplyStandardApproversInput,
+  type LguLeaveHierarchyFilterParams,
+  type HierarchyPipelineStage,
   LGU_HIERARCHY_LEVELS,
 } from "../types";
 
 const DIRECTUS_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://100.110.197.61:8056";
-const TOKEN = process.env.DIRECTUS_STATIC_TOKEN || "AAKv73dkIV8DfAIA5vEt3eXVdIebzmBW";
 
 // In-Memory fallback store to ensure seamless availability
 const mockApproversStore: LguLeaveApprover[] = [
@@ -92,9 +91,12 @@ const mockApproversStore: LguLeaveApprover[] = [
 
 export class LguLeaveHierarchyService {
   private static getHeaders() {
+    // The server's own Directus key, read when it is used; without it no request is sent.
+    const token = process.env.DIRECTUS_STATIC_TOKEN;
+    if (!token) throw new Error("DIRECTUS_STATIC_TOKEN is not set");
     return {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${TOKEN}`,
+      Authorization: `Bearer ${token}`,
     };
   }
 
